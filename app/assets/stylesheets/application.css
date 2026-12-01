@@ -203,6 +203,15 @@ header {
   padding-bottom: 2em;
 }
 
+/* Mobile has no side borders to fit the grid between, so use a fixed cell
+   size instead of a percentage of the (narrow) width. 46px matches the
+   desktop cell size at the 768px breakpoint, so there's no jump (issue #4). */
+@media (max-width: 767px) {
+  .wrapper {
+    background-size: 46px auto;
+  }
+}
+
 @media (min-width: 768px) {
   .wrapper {
     margin-inline: 5vw;
