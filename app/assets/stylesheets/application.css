@@ -109,6 +109,9 @@ h1, h2, h3, h4, h5, h6 {
 html, body {
   margin: 0;
   padding: 0;
+  /* Disable rubber-band overscroll so a trackpad scroll past the top
+     doesn't drag the header down (issue #3). */
+  overscroll-behavior: none;
 }
 
 body {
