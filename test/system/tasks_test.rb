@@ -151,4 +151,43 @@ class TasksTest < ApplicationSystemTestCase
     # It dismisses itself after a few seconds
     assert_no_selector ".flash", wait: 6
   end
+
+  test "first task appears without a reload when the user has no tasks" do
+    @user.tasks.destroy_all
+    visit root_url
+
+    assert_no_selector "#tasklist", visible: true
+    assert_no_selector ".task-rows"
+
+    fill_in "Name", with: "My very first task"
+    click_on "Add Task"
+
+    assert_selector "#tasklist", visible: true
+    within "#task-items" do
+      assert_selector ".task-rows", count: 1
+      assert_text "My very first task"
+    end
+  end
+
+  test "blank task shows validation errors inline without leaving the page" do
+    @user.tasks.destroy_all
+    visit root_url
+
+    click_on "Add Task"
+
+    within "form#new_task" do
+      assert_selector "#error_explanation", text: "Name can't be blank"
+    end
+    assert_current_path root_path
+    assert_selector "h1", text: "You need to do this stuff:"
+    assert_no_selector "h1", text: "New Task"
+
+    # The form still works after the error
+    fill_in "Name", with: "Now with a name"
+    click_on "Add Task"
+    within "#task-items" do
+      assert_text "Now with a name"
+    end
+    assert_no_selector "#error_explanation"
+  end
 end

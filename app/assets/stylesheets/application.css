@@ -331,6 +331,18 @@ footer {
   }
 }
 
+#error_explanation {
+  margin-bottom: var(--spacing-2);
+  color: #b91c1c;
+  font-weight: var(--font-semibold);
+}
+
+#error_explanation ul {
+  margin: 0;
+  padding-left: var(--spacing-4);
+  font-weight: var(--font-medium);
+}
+
 .form-input {
   margin-top: 0;
   background-color: transparent;
@@ -377,6 +389,13 @@ input[type="checkbox"] {
 #tasklist {
   margin-top: var(--spacing-8);
   display: table;
+}
+
+/* The list is always rendered so Turbo Streams have a #task-items target to
+   prepend into, even when the user has no tasks yet. Hide it (and its
+   header) while it's empty. */
+#tasklist:not(:has(.task-rows)) {
+  display: none;
 }
 
 .task-name {
