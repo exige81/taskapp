@@ -124,6 +124,9 @@ class TasksTest < ApplicationSystemTestCase
   test "editing a task" do
     visit tasks_url
     click_on "edit_task_#{@task.id}"
+    # The index page has its own task_name field (the add-task form), so wait
+    # for the edit page before typing or the text can land in the wrong form.
+    assert_selector "h1", text: "Editing Task"
     fill_in "task_name",	with: "Edited Task"
     click_on "Update Task"
     # After update, redirects to root_url (task list)
