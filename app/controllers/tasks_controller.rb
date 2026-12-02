@@ -31,6 +31,9 @@ class TasksController < ApplicationController
         format.turbo_stream
         format.html { redirect_back fallback_location: root_url, notice: "Task was successfully created." }
       else
+        # Re-render the form in place with its errors instead of navigating
+        # away to the standalone "new" page.
+        format.turbo_stream { render turbo_stream: turbo_stream.replace("new_task", partial: "form", locals: { task: @task }), status: :unprocessable_entity }
         format.html { render :new, status: :unprocessable_entity }
       end
     end
