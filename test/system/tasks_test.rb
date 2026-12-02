@@ -128,6 +128,16 @@ class TasksTest < ApplicationSystemTestCase
     assert_equal "Edited Task", @task.reload.name
   end
 
+  test "starting an inline edit doesn't shift the task list" do
+    rects = "['#tasklist', '#task_#{@task.id}'].map(s => { const b = document.querySelector(s).getBoundingClientRect(); return [b.left, b.top, b.width, b.height] })"
+    visit root_url
+    before = page.evaluate_script(rects)
+
+    click_on "edit_task_#{@task.id}"
+    assert_field "name_task_#{@task.id}"
+    assert_equal before, page.evaluate_script(rects)
+  end
+
   test "pressing Enter saves an inline edit" do
     visit root_url
     click_on "edit_task_#{@task.id}"
