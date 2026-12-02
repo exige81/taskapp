@@ -6,10 +6,15 @@
     <div class="table-cell task-name">
         <%= form_with model: task, id: dom_id(task, :edit_form) do |form| %>
           <%= form.label :name, "Task name", for: dom_id(task, :name), class: "hidden" %>
-          <%= form.text_field :name, id: dom_id(task, :name), class: "form-input task-edit-input",
-                autocomplete: "off",
-                aria: { invalid: task.errors[:name].any?, describedby: (dom_id(task, :errors) if task.errors.any?) },
-                data: { task_edit_target: "input" } %>
+          <%# The hidden sizer holds the task name so the cell keeps the same size
+              and wrapping as the normal row; the input is laid over it. %>
+          <div class="task-edit-field">
+            <span class="task-edit-sizer" aria-hidden="true" data-task-edit-target="sizer"><%= task.name_was.presence || task.name %></span>
+            <%= form.text_field :name, id: dom_id(task, :name), class: "form-input task-edit-input",
+                  autocomplete: "off",
+                  aria: { invalid: task.errors[:name].any?, describedby: (dom_id(task, :errors) if task.errors.any?) },
+                  data: { task_edit_target: "input", action: "input->task-edit#resize" } %>
+          </div>
           <% if task.errors.any? %>
             <p id="<%= dom_id(task, :errors) %>" class="task-edit-error"><%= task.errors.full_messages.to_sentence %></p>
           <% end %>
