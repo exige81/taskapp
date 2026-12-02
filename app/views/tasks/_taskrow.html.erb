@@ -6,7 +6,7 @@
         <% end %>
     </div>
     <div class="table-cell task-age font-medium"><%= time_ago_in_words task.created_at %></div>
-    <div class="table-cell px-2 md:px-4 py-1 align-middle"><%= link_to edit_task_path(task), id: dom_id(task, :edit) do %>
+    <div class="table-cell px-2 md:px-4 py-1 align-middle"><%= link_to edit_task_path(task), id: dom_id(task, :edit), data: { turbo_stream: true } do %>
         <svg xmlns="http://www.w3.org/2000/svg" class="inline-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <title>Edit</title>
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />

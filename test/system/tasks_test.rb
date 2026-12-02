@@ -97,18 +97,6 @@ class TasksTest < ApplicationSystemTestCase
     assert_selector "div.completed", count: 0
   end
 
-  test "updating a Task" do
-    visit tasks_url
-    click_on "Edit", match: :first
-
-    check "Completed" if @task.completed
-    # fill_in "Completed at", with: @task.completed_at
-    fill_in "Name", with: @task.name
-    click_on "Update Task"
-
-    assert_text "Task was successfully updated"
-  end
-
   test "destroying a Task" do
     visit tasks_url
     assert_selector "div#task_#{@task.id}"  # Task exists before delete
@@ -121,17 +109,69 @@ class TasksTest < ApplicationSystemTestCase
     assert_no_selector "div#task_#{@task.id}", wait: 5
   end
 
-  test "editing a task" do
-    visit tasks_url
+  test "editing a task happens inline in the list" do
+    visit root_url
     click_on "edit_task_#{@task.id}"
-    # The index page has its own task_name field (the add-task form), so wait
-    # for the edit page before typing or the text can land in the wrong form.
-    assert_selector "h1", text: "Editing Task"
-    fill_in "task_name",	with: "Edited Task"
-    click_on "Update Task"
-    # After update, redirects to root_url (task list)
+
     within "div#task_#{@task.id}" do
+      # The name field replaces the name, focused and ready to type
+      assert_field "name_task_#{@task.id}", with: "Task One", focused: true
+      fill_in "name_task_#{@task.id}", with: "Edited Task"
+      click_on "Save"
+
       assert_text "Edited Task"
+      assert_no_field "name_task_#{@task.id}"
+    end
+    # Stayed on the task list the whole time
+    assert_current_path root_path
+    assert_selector "h1", text: "You need to do this stuff:"
+    assert_equal "Edited Task", @task.reload.name
+  end
+
+  test "pressing Enter saves an inline edit" do
+    visit root_url
+    click_on "edit_task_#{@task.id}"
+    find_field("name_task_#{@task.id}").send_keys([ :control, "a" ], "Saved with Enter", :enter)
+
+    within "div#task_#{@task.id}" do
+      assert_text "Saved with Enter"
+      assert_no_field "name_task_#{@task.id}"
+    end
+  end
+
+  test "cancelling an inline edit restores the row unchanged" do
+    visit root_url
+
+    click_on "edit_task_#{@task.id}"
+    fill_in "name_task_#{@task.id}", with: "Never saved"
+    click_on "Cancel"
+    within "div#task_#{@task.id}" do
+      assert_no_field "name_task_#{@task.id}"
+      assert_text "Task One"
+    end
+
+    # Escape cancels too
+    click_on "edit_task_#{@task.id}"
+    find_field("name_task_#{@task.id}").send_keys("Also never saved", :escape)
+    within "div#task_#{@task.id}" do
+      assert_no_field "name_task_#{@task.id}"
+      assert_text "Task One"
+    end
+    assert_equal "Task One", @task.reload.name
+  end
+
+  test "a blank name shows the error inline and keeps editing" do
+    visit root_url
+    click_on "edit_task_#{@task.id}"
+    fill_in "name_task_#{@task.id}", with: ""
+    click_on "Save"
+
+    within "div#task_#{@task.id}" do
+      assert_selector ".task-edit-error", text: "Name can't be blank"
+      fill_in "name_task_#{@task.id}", with: "Fixed name"
+      click_on "Save"
+      assert_text "Fixed name"
+      assert_no_selector ".task-edit-error"
     end
   end
 

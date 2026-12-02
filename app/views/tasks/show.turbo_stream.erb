@@ -1,0 +1,4 @@
+<%# Used by the inline edit form's Cancel link to put the normal row back. %>
+<%= turbo_stream.replace dom_id(@task) do %>
+  <%= render partial: "taskrow", locals: { task: @task } %>
+<% end %>

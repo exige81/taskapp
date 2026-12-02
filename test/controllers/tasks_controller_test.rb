@@ -56,14 +56,49 @@ class TasksControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  test "should get edit" do
+  test "visiting edit directly goes back to the task list" do
     get edit_task_url(@task)
-    assert_response :success
+    assert_redirected_to root_url
+  end
+
+  test "invalid HTML update goes back to the list with the error" do
+    patch task_url(@task), params: { task: { name: "" } }
+    assert_redirected_to root_url
+    assert_equal "Name can't be blank", flash[:alert]
   end
 
   test "should update task" do
     patch task_url(@task), params: { task: { name: @task.name } }
     assert_redirected_to root_url
+  end
+
+  test "edit as a turbo stream swaps the row for the inline form" do
+    get edit_task_url(@task), as: :turbo_stream
+    assert_response :success
+    assert_select "turbo-stream[action=replace][target=?]", "task_#{@task.id}"
+    assert_select "form#edit_form_task_#{@task.id} input#name_task_#{@task.id}[value=?]", @task.name
+  end
+
+  test "show as a turbo stream puts the normal row back" do
+    get task_url(@task), as: :turbo_stream
+    assert_response :success
+    assert_select "turbo-stream[action=replace][target=?]", "task_#{@task.id}"
+    assert_select "a#edit_task_#{@task.id}"
+  end
+
+  test "update as a turbo stream replaces the row with the saved task" do
+    patch task_url(@task), params: { task: { name: "Renamed" } }, as: :turbo_stream
+    assert_response :success
+    assert_select "turbo-stream[action=replace][target=?]", "task_#{@task.id}"
+    assert_equal "Renamed", @task.reload.name
+  end
+
+  test "invalid update as a turbo stream re-renders the inline form with errors" do
+    patch task_url(@task), params: { task: { name: "" } }, as: :turbo_stream
+    assert_response :unprocessable_entity
+    assert_select "form#edit_form_task_#{@task.id}"
+    assert_select ".task-edit-error", text: "Name can't be blank"
+    assert_not_equal "", @task.reload.name
   end
 
   test "should destroy task" do
@@ -92,8 +127,7 @@ class TasksControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to "/completed"
   end
 
-  # Update uses a full-page form, so redirect_back would go to the edit page.
-  # Instead, we always redirect to root_url after successful update.
+  # A non-Turbo update always goes back to the task list, wherever it came from.
   test "update should redirect to root after edit" do
     patch task_url(@task),
       params: { task: { name: @task.name } },
