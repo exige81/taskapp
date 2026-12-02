@@ -1,0 +1,10 @@
+<% if notice.present? || alert.present? %>
+  <div class="flash-container" role="status" aria-live="polite">
+    <% if notice.present? %>
+      <p class="flash notice" data-controller="flash" data-action="click->flash#dismiss"><%= notice %></p>
+    <% end %>
+    <% if alert.present? %>
+      <p class="flash alert" role="alert" data-controller="flash" data-action="click->flash#dismiss"><%= alert %></p>
+    <% end %>
+  </div>
+<% end %>
