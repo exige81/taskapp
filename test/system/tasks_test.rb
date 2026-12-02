@@ -131,4 +131,21 @@ class TasksTest < ApplicationSystemTestCase
       assert_text "Edited Task"
     end
   end
+
+  test "flash message floats over the page without shifting the layout" do
+    sign_out
+    visit new_session_path
+    wrapper_top = page.evaluate_script("document.querySelector('.wrapper').getBoundingClientRect().top")
+
+    fill_in "Email", with: @user.email
+    fill_in "Password", with: "wrong-password"
+    click_button "Log in"
+
+    assert_selector ".flash.alert", text: "Invalid email or password."
+    assert_equal "fixed", page.evaluate_script("getComputedStyle(document.querySelector('.flash-container')).position")
+    assert_equal wrapper_top, page.evaluate_script("document.querySelector('.wrapper').getBoundingClientRect().top")
+
+    # It dismisses itself after a few seconds
+    assert_no_selector ".flash", wait: 6
+  end
 end
