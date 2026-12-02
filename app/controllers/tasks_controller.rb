@@ -10,7 +10,12 @@ class TasksController < ApplicationController
   end
 
   # GET /tasks/1
+  # As a turbo stream, puts the normal task row back (cancelling an inline edit).
   def show
+    respond_to do |format|
+      format.turbo_stream
+      format.html
+    end
   end
 
   # GET /tasks/new
@@ -19,7 +24,13 @@ class TasksController < ApplicationController
   end
 
   # GET /tasks/1/edit
+  # Swaps the task's row in the list for an inline edit form. There is no
+  # separate edit page, so a plain visit goes back to the list.
   def edit
+    respond_to do |format|
+      format.turbo_stream
+      format.html { redirect_to root_url }
+    end
   end
 
   # POST /tasks
@@ -43,9 +54,11 @@ class TasksController < ApplicationController
   def update
     respond_to do |format|
       if @task.update(task_params)
+        format.turbo_stream
         format.html { redirect_to root_url, notice: "Task was successfully updated." }
       else
-        format.html { render :edit, status: :unprocessable_entity }
+        format.turbo_stream { render turbo_stream: turbo_stream.replace(@task, partial: "taskrow_edit", locals: { task: @task }), status: :unprocessable_entity }
+        format.html { redirect_to root_url, alert: @task.errors.full_messages.to_sentence }
       end
     end
   end

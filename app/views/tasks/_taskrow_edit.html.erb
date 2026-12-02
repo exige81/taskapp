@@ -1,0 +1,42 @@
+<%# Inline edit form that replaces a task row in the list (see #14). It keeps
+    the same id and column layout as _taskrow so it can be swapped in and out
+    with Turbo Streams. Save and Cancel sit where the edit and delete icons are. %>
+<%= content_tag :div, id: dom_id(task), class: "table-row task-rows task-editing",
+      data: { controller: "task-edit", action: "keydown.esc->task-edit#cancel" } do %>
+    <div class="table-cell task-name">
+        <%= form_with model: task, id: dom_id(task, :edit_form) do |form| %>
+          <%= form.label :name, "Task name", for: dom_id(task, :name), class: "hidden" %>
+          <%# The hidden sizer holds the task name so the cell keeps the same size
+              and wrapping as the normal row; the input is laid over it. %>
+          <div class="task-edit-field">
+            <span class="task-edit-sizer" aria-hidden="true" data-task-edit-target="sizer"><%= task.name_was.presence || task.name %></span>
+            <%= form.text_field :name, id: dom_id(task, :name), class: "form-input task-edit-input",
+                  autocomplete: "off",
+                  aria: { invalid: task.errors[:name].any?, describedby: (dom_id(task, :errors) if task.errors.any?) },
+                  data: { task_edit_target: "input", action: "input->task-edit#resize" } %>
+          </div>
+          <% if task.errors.any? %>
+            <p id="<%= dom_id(task, :errors) %>" class="task-edit-error"><%= task.errors.full_messages.to_sentence %></p>
+          <% end %>
+        <% end %>
+    </div>
+    <div class="table-cell pl-2 align-middle"></div>
+    <div class="table-cell task-age font-medium"><%= time_ago_in_words task.created_at %></div>
+    <div class="table-cell px-2 md:px-4 py-1 align-middle">
+        <button type="submit" form="<%= dom_id(task, :edit_form) %>" id="<%= dom_id(task, :save) %>" aria-label="Save">
+        <svg xmlns="http://www.w3.org/2000/svg" class="inline-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <title>Save</title>
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+        </svg>
+        </button>
+    </div>
+    <div class="table-cell pl-2 py-1 align-middle">
+        <%= link_to task_path(task), id: dom_id(task, :cancel), aria: { label: "Cancel" },
+              data: { turbo_stream: true, task_edit_target: "cancel" } do %>
+        <svg xmlns="http://www.w3.org/2000/svg" class="inline-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <title>Cancel</title>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+        <% end %>
+    </div>
+<% end %>
