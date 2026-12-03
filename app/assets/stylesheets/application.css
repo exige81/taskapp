@@ -150,9 +150,10 @@ footer {
 .navitem {
   grid-column: 3;
   height: 100%;
-  margin-left: 0.5rem;
+  margin-inline: 0.5rem;
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -160,6 +161,48 @@ footer {
 
 .nav-link {
   margin-inline: 0.5rem;
+}
+
+/* Hamburger menu (signed in). The list drops down under the button,
+   lined up with the right edge of the header. */
+.nav-menu {
+  position: relative;
+  height: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.nav-menu-button[aria-expanded="true"] {
+  color: var(--color-muted);
+}
+
+.nav-menu-items {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 60;
+  min-width: 10rem;
+  margin: 3px 0 0; /* clear the header's bottom border */
+  padding: 0.25rem 0;
+  list-style: none;
+  border: 2px solid var(--color-primary);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  background-color: var(--color-bg);
+}
+
+.nav-menu-items a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  white-space: nowrap;
+}
+
+.nav-menu-items a:hover,
+.nav-menu-items a:focus-visible {
+  background-color: rgb(6 109 88 / 0.1); /* --color-primary, faint */
 }
 
 /* ==========================================================================

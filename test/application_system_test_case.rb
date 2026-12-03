@@ -24,7 +24,7 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     fill_in "Email", with: user.email
     fill_in "Password", with: password
     click_button "Log in"
-    assert_selector "a[href='#{session_path}']" # navbar logout link
+    assert_selector "#nav-menu-button" # only shown when signed in
   end
 
   def sign_out

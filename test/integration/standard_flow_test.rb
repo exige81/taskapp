@@ -15,10 +15,11 @@ class StandardFlowTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", session_path, count: 0
   end
 
-  test "Home page has logout when logged in" do
+  test "Home page has logout in the header menu when logged in" do
     get root_path
     assert_select "a[href=?]", new_session_path, count: 0
-    assert_select "a[href=?]", session_path
+    assert_select "button#nav-menu-button[aria-expanded=false][aria-controls=nav-menu-items]"
+    assert_select "ul#nav-menu-items[hidden] a[href=?]", session_path
   end
 
   test "Public sign-up and password reset are disabled" do
