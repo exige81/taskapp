@@ -1,5 +1,5 @@
 <main>
-    <h1 class="text-gray-900 font-semibold text-3xl md:text-5xl mt-6 text-center">You need to do this stuff:</h1>
+    <h1>You need to do this stuff:</h1>
     <div id="task-container">
         <% if authenticated? %>
             <%= turbo_stream_from Current.user, "tasks" %>

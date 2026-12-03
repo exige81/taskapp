@@ -1,10 +1,10 @@
-<div id="tasklist" class="mt-8 table">
-  <div id="task-header" class="table-header-group font-bold text-center text-sm md:text-base">
-    <span class="table-cell">Task</span>
-    <span class="table-cell">Completed</span>
-    <span class="table-cell">Age</span>
+<div id="tasklist">
+  <div id="task-header">
+    <span>Task</span>
+    <span>Completed</span>
+    <span>Age</span>
   </div>
-  <div id="task-items" class="table-row-group">
+  <div id="task-items">
     <% @tasks.each do |task| %>
       <%= render partial: 'taskrow', locals: {task: task} %>
     <% end %>

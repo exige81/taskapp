@@ -1,5 +1,5 @@
-<div class="w-min mx-auto">
-  <h2 class="text-3xl mt-4">Edit account</h2>
+<div class="auth-form">
+  <h2>Edit account</h2>
 
   <%= form_with model: @user, url: account_path, method: :patch do |f| %>
     <% if @user.errors.any? %>
@@ -34,7 +34,7 @@
       <%= f.password_field :password_challenge, required: true, autocomplete: "current-password" %>
     </div>
 
-    <div class="actions mt-2">
+    <div class="actions">
       <%= f.submit "Update", class: "btn-primary" %>
     </div>
   <% end %>
