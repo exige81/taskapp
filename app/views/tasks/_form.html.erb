@@ -12,12 +12,12 @@
   <% end %>
 
   <div class="form-container">
-    <%= form.label :name, class: "hidden" %>
+    <%= form.label :name, class: "visually-hidden" %>
     <%= form.text_field :name, placeholder: "Task Name", class: "form-input" %>
   </div>
 
 
-  <div class="inline-block md:ml-2">
+  <div class="form-submit">
     <%= form.submit class: "btn-primary" %>
   </div>
 <% end %>
