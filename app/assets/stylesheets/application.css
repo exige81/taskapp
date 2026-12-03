@@ -188,7 +188,7 @@ footer {
   border: 2px solid var(--color-primary);
   border-radius: var(--radius);
   box-shadow: var(--shadow-md);
-  background-color: #ffffff;
+  background-color: var(--color-bg);
 }
 
 .nav-menu-items a {
@@ -202,7 +202,7 @@ footer {
 
 .nav-menu-items a:hover,
 .nav-menu-items a:focus-visible {
-  background-color: var(--color-bg);
+  background-color: rgb(6 109 88 / 0.1); /* --color-primary, faint */
 }
 
 /* ==========================================================================
