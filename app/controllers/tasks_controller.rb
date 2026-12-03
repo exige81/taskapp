@@ -5,8 +5,20 @@ class TasksController < ApplicationController
 
   # GET /tasks
   def index
-    @tasks ||= Current.user.tasks.all_tasks if authenticated?
-    @task = Task.new if authenticated?
+    return unless authenticated?
+
+    @tasks ||= Current.user.tasks.unarchived.all_tasks
+    @archived_count = Current.user.tasks.archived.count unless @sort == "incomplete"
+    @task = Task.new
+  end
+
+  # GET /tasks/archived
+  # Loaded into the task list's archived-tasks frame when the user asks to
+  # see archived tasks. There is no page of its own.
+  def archived
+    return redirect_to root_url unless turbo_frame_request?
+
+    @tasks = Current.user.tasks.archived
   end
 
   # GET /tasks/1
@@ -97,7 +109,7 @@ class TasksController < ApplicationController
       @tasks = Current.user.tasks.todo if authenticated?
       @sort = "incomplete"
     elsif params[:sort] == "completed"
-      @tasks = Current.user.tasks.done if authenticated?
+      @tasks = Current.user.tasks.unarchived.done if authenticated?
       @sort = "completed"
     end
   end

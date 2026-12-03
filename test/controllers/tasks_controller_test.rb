@@ -141,4 +141,52 @@ class TasksControllerTest < ActionDispatch::IntegrationTest
         headers: { "HTTP_REFERER" => "http://www.example.com/completed" }
     assert_redirected_to "/completed"
   end
+
+  test "index leaves out archived tasks and links to them" do
+    archived = archived_task_for(@user)
+
+    get root_url
+    assert_select "#task_#{archived.id}", count: 0
+    assert_select "#task_#{tasks(:completed_task).id}"
+    assert_select "a#archived_tasks_link[href=?]", archived_tasks_path, text: "Show archived tasks (1)"
+    assert_select "turbo-frame#archived-tasks[hidden]"
+
+    get "/completed"
+    assert_select "#task_#{archived.id}", count: 0
+    assert_select "a#archived_tasks_link"
+  end
+
+  test "index has no archived link when nothing is archived or only incomplete tasks are shown" do
+    get root_url
+    assert_select "a#archived_tasks_link", count: 0
+    assert_select "turbo-frame#archived-tasks", count: 0
+
+    archived_task_for(@user)
+    get "/incomplete"
+    assert_select "a#archived_tasks_link", count: 0
+  end
+
+  test "archived tasks load into the archived-tasks frame" do
+    archived = archived_task_for(@user)
+    other = archived_task_for(users(:other_user))
+
+    get archived_tasks_url, headers: { "Turbo-Frame" => "archived-tasks" }
+    assert_response :success
+    assert_select "turbo-frame#archived-tasks #task_#{archived.id}"
+    assert_select "#task_#{other.id}", count: 0
+    assert_select "#task_#{tasks(:completed_task).id}", count: 0
+  end
+
+  test "visiting archived tasks directly goes back to the task list" do
+    get archived_tasks_url
+    assert_redirected_to root_url
+  end
+
+  private
+
+  def archived_task_for(user)
+    user.tasks.create!(name: "Archived for #{user.email}", completed: true).tap do |task|
+      task.update_columns(completed_at: 2.years.ago)
+    end
+  end
 end

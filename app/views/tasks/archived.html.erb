@@ -1,0 +1,5 @@
+<%= turbo_frame_tag "archived-tasks" do %>
+  <% @tasks.each do |task| %>
+    <%= render partial: "taskrow", locals: { task: task } %>
+  <% end %>
+<% end %>
