@@ -10,11 +10,12 @@ class TasksController < ApplicationController
   end
 
   # GET /tasks/1
-  # As a turbo stream, puts the normal task row back (cancelling an inline edit).
+  # As a turbo stream, puts the normal task row back (cancelling an inline
+  # edit). There is no task page, so a plain visit goes back to the list.
   def show
     respond_to do |format|
       format.turbo_stream
-      format.html
+      format.html { redirect_to root_url }
     end
   end
 
