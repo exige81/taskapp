@@ -102,20 +102,6 @@ main {
   margin-inline: 0.5rem;
 }
 
-footer {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 3rem;
-}
-
-.footer {
-  width: 50%;
-  height: 100%;
-  margin-inline: auto;
-}
-
 @media (min-width: 768px) {
   .navwrapper,
   .wrapper {
@@ -525,6 +511,29 @@ main > h1 {
   .task-action:not(:last-child) {
     padding-inline: 1rem;
   }
+}
+
+/* Archived tasks load into a frame that joins the table as more rows. */
+#archived-tasks:not([hidden]) {
+  display: table-row-group;
+}
+
+#archived-tasks .task-rows {
+  opacity: 0.6;
+}
+
+.archived-toggle {
+  margin: 1rem 0 0;
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.archived-toggle a {
+  color: var(--color-muted);
+}
+
+.archived-toggle a:hover {
+  color: var(--color-ink);
 }
 
 /* Inline edit row. A hidden copy of the name (.task-edit-sizer) keeps the

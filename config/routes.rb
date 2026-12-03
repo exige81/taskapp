@@ -7,6 +7,9 @@ Rails.application.routes.draw do
   get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
   resources :tasks do
+    collection do
+      get :archived
+    end
     member do
       post :toggle
     end
