@@ -169,4 +169,39 @@ class TaskTest < ActiveSupport::TestCase
     task = Task.new(name: "multiple  internal   spaces", user: @user)
     assert_equal "multiple  internal   spaces", task.name
   end
+
+  test "completed tasks over a year old are archived" do
+    old = @user.tasks.create!(name: "Old", completed: true)
+    old.update_columns(completed_at: 13.months.ago)
+    recent = @user.tasks.create!(name: "Recent", completed: true)
+    recent.update_columns(completed_at: 11.months.ago)
+    open = @user.tasks.create!(name: "Open")
+    open.update_columns(created_at: 2.years.ago)
+
+    assert old.archived?
+    assert_not recent.archived?
+    assert_not open.archived?
+    assert_equal [ old ], @user.tasks.archived.to_a
+    assert_not_includes @user.tasks.unarchived, old
+    assert_includes @user.tasks.unarchived, recent
+    assert_includes @user.tasks.unarchived, open
+  end
+
+  test "a completed task with no completed_at is not archived" do
+    task = @user.tasks.create!(name: "No date", completed: true)
+    task.update_columns(completed_at: nil)
+
+    assert_not task.archived?
+    assert_includes @user.tasks.unarchived, task
+    assert_not_includes @user.tasks.archived, task
+  end
+
+  test "marking an archived task incomplete takes it out of the archive" do
+    task = @user.tasks.create!(name: "Old", completed: true)
+    task.update_columns(completed_at: 2.years.ago)
+    task.update!(completed: false)
+
+    assert_not task.archived?
+    assert_includes @user.tasks.unarchived, task
+  end
 end
