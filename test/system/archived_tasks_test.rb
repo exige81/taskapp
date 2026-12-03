@@ -60,4 +60,27 @@ class ArchivedTasksTest < ApplicationSystemTestCase
     end
     assert_equal "Filed taxes in 2024", @archived.reload.name
   end
+
+  # Regression: an empty absolutely positioned footer used to sit over the
+  # bottom of long pages, so only the top few pixels of this link were
+  # clickable.
+  test "the whole archived tasks link is clickable at the end of a long list" do
+    30.times { |i| @user.tasks.create!(name: "Filler task #{i}") }
+    visit root_url
+
+    hits = page.evaluate_script(<<~'JS')
+      (() => {
+        const link = document.getElementById("archived_tasks_link")
+        link.scrollIntoView({ block: "center" })
+        const r = link.getBoundingClientRect()
+        const x = r.left + r.width / 2
+        return [ r.top + 1, r.top + r.height / 2, r.bottom - 1 ]
+          .map(y => document.elementFromPoint(x, y) === link)
+      })()
+    JS
+    assert_equal [ true, true, true ], hits
+
+    click_link "Show archived tasks (1)"
+    assert_text "Filed taxes last year"
+  end
 end

@@ -102,20 +102,6 @@ main {
   margin-inline: 0.5rem;
 }
 
-footer {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 3rem;
-}
-
-.footer {
-  width: 50%;
-  height: 100%;
-  margin-inline: auto;
-}
-
 @media (min-width: 768px) {
   .navwrapper,
   .wrapper {
