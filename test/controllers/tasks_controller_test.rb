@@ -51,9 +51,9 @@ class TasksControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_url
   end
 
-  test "should show task" do
+  test "visiting a task directly goes back to the task list" do
     get task_url(@task)
-    assert_response :success
+    assert_redirected_to root_url
   end
 
   test "visiting edit directly goes back to the task list" do
